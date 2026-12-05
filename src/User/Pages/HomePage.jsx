@@ -597,9 +597,9 @@ export default function HomePage() {
   return (
     <>
       <Helmet>
-        <title>CPNA Food Stuff — Fresh Groceries Delivered to Your Door</title>
-        <meta name="description" content="Order fresh fruits, vegetables, dairy, and daily essentials online at CPNA Food Stuff. Fast delivery, best prices, and 100% freshness guaranteed. Shop now at shop.cpnafoods.com." />
-        <link rel="canonical" href="https://shop.cpnafoods.com" />
+        <title>A2Z Trading LLC — Fresh Groceries Delivered to Your Door</title>
+        <meta name="description" content="Order fresh fruits, vegetables, dairy, and daily essentials online at A2Z Trading LLC. Fast delivery, best prices, and 100% freshness guaranteed. Shop now at a2ztradinguae.shop." />
+        <link rel="canonical" href="https://a2ztradinguae.shop" />
       </Helmet>
       <style>{CSS}</style>
 
