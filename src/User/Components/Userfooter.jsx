@@ -12,6 +12,7 @@ import {
   Tag,
   ShieldCheck,
   Clock,
+  Sparkles,
 } from 'lucide-react';
 
 const BRAND_NAME = 'A2Z Trading LLC';
@@ -23,6 +24,7 @@ const PLAY_URL = 'adefe'; // A2Z ki Play Store app ka link aaye toh yahan daalo
 const FACEBOOK_URL = 'fsf';  // A2Z ka Facebook page link
 const INSTAGRAM_URL = 'insta'; // A2Z ka Instagram link
 const LINKEDIN_URL = 'linkedin';  // A2Z ka LinkedIn company page link
+const ANDS_CLOUD_URL = 'https://andscloud.com/';
 
 const highlights = [
   { title: 'Wholesale & Retail', sub: 'Food, household goods & machinery', Icon: Leaf },
@@ -276,9 +278,37 @@ const CSS = `
 }
 
 /* ---------- Legal ---------- */
-.ft-legal { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:16px; padding-bottom:22px; font-size:13px; color:var(--soft); border-top:1px solid rgba(255,255,255,.06); }
-.ft .ft-legal a { color:var(--saffron); font-weight:700; }
-.ft .ft-legal a:hover { text-decoration:underline; text-underline-offset:3px; }
+.ft-legal {
+  position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  padding-top:16px; padding-bottom:22px; font-size:13px; color:var(--soft);
+  border-top:1px solid rgba(255,255,255,.06);
+}
+
+/* Credit highlight pill */
+.ft-credit {
+  position:relative; display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:8px 16px; border-radius:999px; overflow:hidden; isolation:isolate;
+  background:linear-gradient(120deg, rgba(255,180,31,.16), rgba(66,211,230,.12));
+  border:1px solid rgba(255,180,31,.55); color:#fff; font-weight:600;
+  box-shadow:0 0 0 0 rgba(255,180,31,.35);
+  animation:ft-credit-glow 3.2s ease-in-out infinite;
+}
+.ft-credit::after {
+  content:''; position:absolute; top:0; left:-60%; width:40%; height:100%; z-index:-1; pointer-events:none;
+  background:linear-gradient(100deg, transparent, rgba(255,255,255,.25), transparent);
+  transform:skewX(-20deg); animation:ft-sweep 4.5s ease-in-out infinite;
+}
+.ft-credit svg { color:var(--saffron); flex:none; }
+.ft .ft-credit-link {
+  position:relative; color:var(--saffron); font-weight:800; padding-bottom:1px;
+  background:linear-gradient(var(--saffron), var(--saffron)) left bottom / 0% 2px no-repeat;
+  transition:background-size .35s cubic-bezier(.2,.7,.2,1), color .25s;
+}
+.ft .ft-credit-link:hover { color:#fff; background-size:100% 2px; }
+@keyframes ft-credit-glow {
+  0%,100% { box-shadow:0 0 0 0 rgba(255,180,31,.35); }
+  50% { box-shadow:0 0 0 6px rgba(255,180,31,0); }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width:1100px) {
@@ -309,6 +339,7 @@ const CSS = `
   .ft-chips { width:100%; }
   .ft .ft-chips a { flex:1 1 auto; justify-content:center; }
   .ft-legal { justify-content:center; text-align:center; }
+  .ft-credit { justify-content:center; }
 }
 
 /* ---------- Reduced motion: keep content, drop motion ---------- */
@@ -355,6 +386,7 @@ const UserFooter = () => {
       return;
     }
 
+    // rootMargin 0 so elements at the very bottom of the page can still intersect
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -364,7 +396,7 @@ const UserFooter = () => {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.1, rootMargin: '0px' }
     );
 
     items.forEach((el) => io.observe(el));
@@ -507,11 +539,19 @@ const UserFooter = () => {
           ))}
         </div>
 
-        <div className="ft-wrap ft-legal" data-reveal>
+        {/* Legal row: no data-reveal, so it is always visible */}
+        <div className="ft-wrap ft-legal">
           <span>© {year} {BRAND_NAME}. All rights reserved.</span>
-          <span>
-            Design & Development by{' '}
-            <a href="https://andscloud.com/" {...external}>Ands Cloud</a>
+          <span className="ft-credit">
+            <Sparkles size={14} aria-hidden="true" />
+            Design &amp; Development by{' '}
+            <a
+              href={ANDS_CLOUD_URL}
+              {...external}
+              className="ft-credit-link"
+            >
+              Ands Cloud
+            </a>
           </span>
         </div>
       </div>
