@@ -4,9 +4,16 @@ import { Upload, X } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
+// Make this match the banner list route in your router
+const LIST_ROUTE = '/admin/bannerList';
+
+// Link must be an internal path (/user/...) or a full https URL
+const isValidLink = (value) => value.startsWith('/') || /^https?:\/\//i.test(value);
+
 const AddBanner = () => {
   const navigate = useNavigate();
   const [title, setTitle]     = useState('');
+  const [link, setLink]       = useState('');
   const [image, setImage]     = useState(null);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -26,11 +33,18 @@ const AddBanner = () => {
 
   const handleSubmit = async () => {
     setError('');
+    const trimmedLink = link.trim();
+
     if (!title.trim()) return setError('Title is required.');
     if (!image)        return setError('Banner image is required.');
+    if (trimmedLink && !isValidLink(trimmedLink)) {
+      return setError('Link must start with "/" (internal page) or "https://" (external site).');
+    }
 
     const formData = new FormData();
     formData.append('title',       title.trim());
+    formData.append('link',        trimmedLink);
+    formData.append('isOwnShop',   'false');
     formData.append('bannerImage', image);
 
     setLoading(true);
@@ -42,8 +56,8 @@ const AddBanner = () => {
         body:    formData,
       });
       const data = await res.json();
-      if (!res.ok) return setError(data.message || 'Failed to add banner.');
-      navigate('/admin/bannerList');
+      if (!res.ok) return setError(data.message || data.error || 'Failed to add banner.');
+      navigate(LIST_ROUTE);
     } catch (err) {
       setError('Server error. Please try again.');
     } finally {
@@ -83,6 +97,23 @@ const AddBanner = () => {
           />
         </div>
 
+        {/* Link */}
+        <div>
+          <label className="block text-sm font-semibold text-[#243746] mb-1">
+            Link <span className="text-gray-400 font-normal">(optional)</span>
+          </label>
+          <input
+            type="text"
+            value={link}
+            onChange={e => setLink(e.target.value)}
+            placeholder="/user/product?categories=5  or  https://example.com"
+            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00B14F] focus:border-transparent transition"
+          />
+          <p className="text-xs text-gray-400 mt-1.5">
+            Internal page ke liye <code>/</code> se shuru karein. External site ke liye <code>https://</code> lagayein.
+          </p>
+        </div>
+
         {/* Image Upload */}
         <div>
           <label className="block text-sm font-semibold text-[#243746] mb-1">
@@ -100,6 +131,7 @@ const AddBanner = () => {
             <div className="relative w-full h-48 rounded-xl overflow-hidden border border-gray-200">
               <img src={preview} alt="preview" className="w-full h-full object-cover" />
               <button
+                type="button"
                 onClick={removeImage}
                 className="absolute top-2 right-2 bg-white rounded-full p-1 shadow hover:bg-red-50 transition"
               >
@@ -112,12 +144,14 @@ const AddBanner = () => {
         {/* Buttons */}
         <div className="flex gap-3 pt-2">
           <button
-            onClick={() => navigate('/admin/banner/list')}
+            type="button"
+            onClick={() => navigate(LIST_ROUTE)}
             className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition"
           >
             Cancel
           </button>
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={loading}
             className="flex-1 py-2.5 rounded-xl bg-[#00B14F] hover:bg-[#009943] disabled:bg-[#00B14F]/50 text-white text-sm font-semibold transition flex items-center justify-center gap-2"
