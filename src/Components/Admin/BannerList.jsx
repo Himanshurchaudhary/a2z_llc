@@ -114,13 +114,25 @@ const BannerList = () => {
               key={banner.id}
               className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
             >
-              {/* Image */}
+              {/* Image or video */}
               <div className="relative h-44">
-                <img
-                  src={banner.bannerImage}
-                  alt={banner.title}
-                  className="w-full h-full object-cover"
-                />
+                {banner.videoUrl ? (
+                  <video
+                    src={banner.videoUrl}
+                    poster={banner.bannerImage}
+                    controls
+                    muted
+                    playsInline
+                    preload="none"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={banner.bannerImage}
+                    alt={banner.title}
+                    className="w-full h-full object-cover"
+                  />
+                )}
                 {/* Status pill */}
                 <span
                   className={`absolute top-2 left-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
@@ -131,6 +143,11 @@ const BannerList = () => {
                 >
                   {banner.status}
                 </span>
+                {banner.videoUrl && (
+                  <span className="absolute top-2 right-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-black/70 text-white">
+                    Video
+                  </span>
+                )}
               </div>
 
               {/* Footer */}
