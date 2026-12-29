@@ -1,19 +1,19 @@
 const Banner = require('../../models/Apperance/Banner');
 
-// 1. Add New Banner
+// 1. Add New Banner (image ya video)
 exports.addBanner = async (req, res) => {
     try {
         const { title, link, isOwnShop } = req.body;
 
-        if (!req.file) {
-            return res.status(400).json({ success: false, message: "Banner image is required" });
+        if (!req.media) {
+            return res.status(400).json({ success: false, message: "Banner image or video is required" });
         }
 
         const banner = await Banner.create({
             title,
             link: typeof link === 'string' && link.trim() ? link.trim() : null,
             isOwnShop: isOwnShop === 'true' || isOwnShop === true,
-            bannerImage: req.file.path
+            ...req.media
         });
 
         res.status(201).json({ success: true, data: banner });

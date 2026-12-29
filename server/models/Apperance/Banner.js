@@ -1,12 +1,12 @@
 const { pool } = require('../../config/db');
 
-// Create table for fresh installs
 const ensureBannerTable = async () => {
     await pool.query(`
         CREATE TABLE IF NOT EXISTS banners (
             id INT AUTO_INCREMENT PRIMARY KEY,
             title VARCHAR(255) NOT NULL,
             bannerImage VARCHAR(500) NOT NULL,
+            videoUrl VARCHAR(500) NULL DEFAULT NULL,
             link VARCHAR(500) NULL DEFAULT NULL,
             isOwnShop BOOLEAN DEFAULT false,
             status ENUM('Active', 'Inactive') DEFAULT 'Active',
@@ -15,12 +15,12 @@ const ensureBannerTable = async () => {
         )
     `);
 
-    // Add the link column to existing tables that were created before this change
-    const [cols] = await pool.query(`SHOW COLUMNS FROM banners LIKE 'link'`);
-    if (cols.length === 0) {
-        await pool.query(
-            `ALTER TABLE banners ADD COLUMN link VARCHAR(500) NULL DEFAULT NULL AFTER bannerImage`
-        );
+    // Purani tables mein naye columns add karo
+    for (const [name, after] of [['link', 'bannerImage'], ['videoUrl', 'bannerImage']]) {
+        const [cols] = await pool.query(`SHOW COLUMNS FROM banners LIKE '${name}'`);
+        if (cols.length === 0) {
+            await pool.query(`ALTER TABLE banners ADD COLUMN ${name} VARCHAR(500) NULL DEFAULT NULL AFTER ${after}`);
+        }
     }
 };
 
@@ -29,10 +29,10 @@ ensureBannerTable().catch((err) =>
 );
 
 const Banner = {
-    create: async ({ title, bannerImage, link, isOwnShop }) => {
+    create: async ({ title, bannerImage, videoUrl, link, isOwnShop }) => {
         const [result] = await pool.query(
-            `INSERT INTO banners (title, bannerImage, link, isOwnShop) VALUES (?, ?, ?, ?)`,
-            [title, bannerImage, link || null, isOwnShop ?? false]
+            `INSERT INTO banners (title, bannerImage, videoUrl, link, isOwnShop) VALUES (?, ?, ?, ?, ?)`,
+            [title, bannerImage, videoUrl || null, link || null, isOwnShop ?? false]
         );
         const [rows] = await pool.query(`SELECT * FROM banners WHERE id = ?`, [result.insertId]);
         return rows[0];
