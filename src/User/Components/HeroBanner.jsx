@@ -98,7 +98,7 @@ export default function Hero() {
               {!lite && s.videoUrl && (i === current || (i === (current + 1) % slides.length && (playing || !slides[current].videoUrl))) && (
                 <SlideVideo
                   active={i === current}
-                  src={mobile ? s.videoUrl.replace("w_960", "w_640") : s.videoUrl}
+                  src={mobile ? s.videoUrl.replace(/w_\d+/, "w_1280") : s.videoUrl}
                   loop={slides.length < 2}
                   onPlay={() => setPlaying(true)}
                   onStall={() => setPlaying(false)}

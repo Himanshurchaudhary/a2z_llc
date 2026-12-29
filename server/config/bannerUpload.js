@@ -5,9 +5,11 @@ const multer = require('multer');
 require('./cloudinary'); // aapka existing cloudinary config load hota hai
 const cloudinary = require('cloudinary').v2;
 
-// Chhota, bina audio wala MP4: jaldi load hota hai
-const VIDEO = 'c_limit,w_960/q_auto:eco,vc_h264,ac_none';
-const VIDEO_MOBILE = 'c_limit,w_640/q_auto:eco,vc_h264,ac_none';
+// Bina audio wala MP4. c_limit kabhi upscale nahi karta, sirf bade video ko chhota karta hai
+const VIDEO = 'c_limit,w_1920/q_auto:good,vc_h264,ac_none';
+const VIDEO_MOBILE = 'c_limit,w_1280/q_auto:good,vc_h264,ac_none'; // phone screens 2x-3x density ki hoti hain
+// Poster: 2.3 sec ka frame, taaki intro animation ka khali pehla frame na dikhe
+const POSTER = 'so_2.3,c_limit,w_1920,q_auto:good';
 
 const upload = multer({
     dest: os.tmpdir(),
@@ -36,7 +38,7 @@ const toCloudinary = async (req, res, next) => {
                     eager: [VIDEO, VIDEO_MOBILE].map((t) => ({ raw_transformation: t, format: 'mp4' })),
                     eager_async: true
                 }
-                : { transformation: [{ width: 1920, crop: 'limit', quality: 'auto' }] })
+                : { transformation: [{ width: 1920, crop: 'limit', quality: 'auto:good' }] })
         });
 
         const make = (t, ext) => {
@@ -45,8 +47,8 @@ const toCloudinary = async (req, res, next) => {
         };
 
         req.media = isVideo
-            ? { videoUrl: make(VIDEO, 'mp4'), bannerImage: make('so_0,c_limit,w_960,q_auto', 'jpg') }
-            : { videoUrl: null, bannerImage: make('f_auto,q_auto') };
+            ? { videoUrl: make(VIDEO, 'mp4'), bannerImage: make(POSTER, 'jpg') }
+            : { videoUrl: null, bannerImage: make('f_auto,q_auto:good') };
         next();
     } catch (error) {
         res.status(500).json({ success: false, error: error.message });
